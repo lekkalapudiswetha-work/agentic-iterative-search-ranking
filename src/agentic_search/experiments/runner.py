@@ -40,6 +40,8 @@ def run_all_experiments(config: ExperimentConfig) -> dict[str, dict[str, float]]
         top_k=top_k,
         max_iterations=int(config.agent["max_iterations"]),
         refinement_terms=int(config.agent["refinement_terms"]),
+        llm_weight=float(config.agent.get("llm_weight", 0.65)),
+        bm25_weight=float(config.agent.get("bm25_weight", 0.35)),
     )
 
     with (output_dir / "iteration_logs.jsonl").open("w", encoding="utf-8") as log_handle:
@@ -52,7 +54,13 @@ def run_all_experiments(config: ExperimentConfig) -> dict[str, dict[str, float]]
             baseline_metrics = evaluate_query(baseline, query_qrels, k_values)
             baseline_rows.append(baseline_metrics)
 
-            reranked = rerank_with_llm_scores(query.text, baseline, llm)
+            reranked = rerank_with_llm_scores(
+                query.text,
+                baseline,
+                llm,
+                llm_weight=float(config.agent.get("llm_weight", 0.65)),
+                bm25_weight=float(config.agent.get("bm25_weight", 0.35)),
+            )
             rerank_metrics = evaluate_query(reranked, query_qrels, k_values)
             rerank_rows.append(rerank_metrics)
 

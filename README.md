@@ -30,6 +30,7 @@ Dataset files are cached under `data/ir_datasets` by default so the project does
    - Retrieves candidates.
    - Scores relevance.
    - Decides whether to refine the query, rerank, or stop.
+   - Keeps the best accepted iteration instead of blindly returning the final refinement.
    - Stores query history, scores, rankings, and per-iteration logs.
 
 ## Experiments
@@ -92,6 +93,16 @@ results/iteration_logs.jsonl
 ## LLM Modes
 
 The default config uses `provider: mock`, a deterministic keyword-overlap scorer. This keeps experiments reproducible and avoids API cost while preserving the same scoring/refinement interface.
+
+The reranker uses a configurable hybrid score by default:
+
+```yaml
+agent:
+  llm_weight: 0.65
+  bm25_weight: 0.35
+```
+
+This keeps the system from discarding BM25's lexical signal when the LLM scorer is noisy.
 
 To use OpenAI scoring, update the config:
 

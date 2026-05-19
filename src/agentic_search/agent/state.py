@@ -14,6 +14,8 @@ class IterationLog:
     score_variance: float
     improvement: float
     top_doc_id: str | None
+    accepted: bool = True
+    utility: float = 0.0
 
 
 @dataclass
