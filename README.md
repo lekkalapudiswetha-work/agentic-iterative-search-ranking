@@ -76,6 +76,13 @@ Full judged MS MARCO dev experiment:
 python -m agentic_search.cli --config configs/msmarco_judged_full.yaml
 ```
 
+Practical full-corpus query subsets:
+
+```bash
+python -m agentic_search.cli --config configs/msmarco_judged_1000.yaml
+python -m agentic_search.cli --config configs/msmarco_judged_5000.yaml
+```
+
 Smoke test configuration:
 
 ```bash
@@ -119,6 +126,8 @@ Then set `OPENAI_API_KEY` in your environment.
 ## Notes On Full Dataset Runs
 
 Full MS MARCO Passage Ranking is large. The full config is faithful to the requested experiment setup, but it can require substantial memory and runtime. The smoke config exists only to validate code paths quickly before launching a full run.
+
+The full config evaluates 55,578 judged dev queries against 8.8M passages. With the pure-Python BM25 baseline in this repository, that is intentionally faithful but not laptop-friendly. Use the 1,000-query or 5,000-query configs for reportable experiments, then describe the full config as available for larger compute.
 
 ## Project Structure
 
