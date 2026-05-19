@@ -1,0 +1,123 @@
+# Agentic Iterative Search Ranking
+
+This repository implements the project proposal **"An Agent-Based Approach to Iterative Search Ranking via Query Space Exploration."** The core idea is to compare a static retrieval pipeline against an agent loop that repeatedly retrieves passages, scores relevance, decides whether to refine the query, and records the ranking trajectory.
+
+## Dataset Version
+
+The main configuration uses **MS MARCO Passage Ranking v1** through `ir_datasets`:
+
+```text
+dataset_id: msmarco-passage/dev/judged
+corpus_id: msmarco-passage
+```
+
+This means experiments use the full judged MS MARCO passage dev query set for evaluation. The full configuration searches the full MS MARCO passage corpus, approximately 8.8M passages, and evaluates only against available judged qrels.
+
+Dataset files are cached under `data/ir_datasets` by default so the project does not write to your home directory.
+
+## Implemented Systems
+
+1. **BM25 baseline**
+   - Builds a lexical retrieval index over the configured passage corpus.
+   - Retrieves top-k passages for each query.
+
+2. **BM25 + LLM reranking**
+   - Retrieves candidates with BM25.
+   - Scores candidate passages using an LLM-compatible scoring interface.
+   - Reranks by relevance score while preserving BM25 scores for auditing.
+
+3. **BM25 + iterative search agent**
+   - Retrieves candidates.
+   - Scores relevance.
+   - Decides whether to refine the query, rerank, or stop.
+   - Stores query history, scores, rankings, and per-iteration logs.
+
+## Experiments
+
+The runner executes the proposal's four experiment setups:
+
+1. **Baseline vs reranking**
+   - Compares BM25 with BM25 + LLM reranking.
+
+2. **Iterative agent performance**
+   - Compares BM25 + Agent against the static systems.
+
+3. **Iteration analysis**
+   - Tracks average iterations and generated queries.
+
+4. **Query refinement impact**
+   - Compares final agent performance against the original-query baselines.
+
+## Metrics
+
+The implementation reports:
+
+- `Precision@k`
+- `MRR@10`
+- `nDCG@k`
+- average number of iterations
+- generated query count
+- agent improvement deltas
+
+## Setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,llm]"
+```
+
+## Running Experiments
+
+Full judged MS MARCO dev experiment:
+
+```bash
+python -m agentic_search.cli --config configs/msmarco_judged_full.yaml
+```
+
+Smoke test configuration:
+
+```bash
+python -m agentic_search.cli --config configs/smoke.yaml
+```
+
+Results are written to:
+
+```text
+results/summary.json
+results/summary.csv
+results/iteration_logs.jsonl
+```
+
+## LLM Modes
+
+The default config uses `provider: mock`, a deterministic keyword-overlap scorer. This keeps experiments reproducible and avoids API cost while preserving the same scoring/refinement interface.
+
+To use OpenAI scoring, update the config:
+
+```yaml
+llm:
+  provider: openai
+  model: gpt-4.1-mini
+  temperature: 0
+  max_documents_per_prompt: 20
+```
+
+Then set `OPENAI_API_KEY` in your environment.
+
+## Notes On Full Dataset Runs
+
+Full MS MARCO Passage Ranking is large. The full config is faithful to the requested experiment setup, but it can require substantial memory and runtime. The smoke config exists only to validate code paths quickly before launching a full run.
+
+## Project Structure
+
+```text
+configs/                       Experiment configs
+src/agentic_search/data/        MS MARCO loading and typed records
+src/agentic_search/retrieval/   BM25 retrieval
+src/agentic_search/llm/         LLM scoring and query refinement
+src/agentic_search/agent/       Agent loop, state, and control logic
+src/agentic_search/evaluation/  Ranking metrics
+src/agentic_search/experiments/ Experiment runner
+tests/                          Unit tests
+```

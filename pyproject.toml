@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-iterative-search-ranking"
+version = "0.1.0"
+description = "Agent-based iterative search ranking over MS MARCO Passage Ranking."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Swetha Lekkalapudi" }
+]
+dependencies = [
+  "ir-datasets>=0.5.8",
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "pyyaml>=6.0",
+  "rank-bm25>=0.2.2",
+  "scikit-learn>=1.3",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+llm = [
+  "openai>=1.0.0",
+]
+dev = [
+  "pytest>=7.4",
+  "ruff>=0.4",
+]
+
+[project.scripts]
+agentic-search = "agentic_search.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
