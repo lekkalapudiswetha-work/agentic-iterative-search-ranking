@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentic-iterative-search-ranking"
 version = "0.1.0"
-description = "Agent-based iterative search ranking over MS MARCO Passage Ranking."
+description = "Agent-based iterative search ranking over BEIR and MS MARCO retrieval benchmarks."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
