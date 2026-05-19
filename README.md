@@ -86,6 +86,7 @@ python -m agentic_search.cli --config configs/msmarco_judged_5000.yaml
 Laptop-friendly BEIR benchmarks:
 
 ```bash
+python -m agentic_search.cli --config configs/beir_fiqa.yaml
 python -m agentic_search.cli --config configs/beir_scifact.yaml
 python -m agentic_search.cli --config configs/beir_nfcorpus.yaml
 python -m agentic_search.cli --config configs/beir_trec_covid.yaml
