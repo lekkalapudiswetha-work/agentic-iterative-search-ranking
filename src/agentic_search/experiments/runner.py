@@ -19,8 +19,15 @@ def run_all_experiments(config: ExperimentConfig) -> dict[str, dict[str, float]]
     output_dir = Path(config.evaluation["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    print("[1/6] Loading MS MARCO dataset and qrels...", flush=True)
     dataset = load_msmarco_passage(**config.dataset)
+    print(
+        f"[2/6] Loaded {len(dataset.queries):,} queries and {len(dataset.documents):,} passages.",
+        flush=True,
+    )
+    print("[3/6] Building BM25 index. This is the slowest phase for full MS MARCO...", flush=True)
     retriever = BM25Retriever(dataset.documents)
+    print("[4/6] Initializing LLM scorer and agent controller...", flush=True)
     llm = build_llm(**config.llm)
     k_values = list(config.evaluation["k_values"])
     top_k = int(config.retrieval["top_k"])
@@ -44,6 +51,7 @@ def run_all_experiments(config: ExperimentConfig) -> dict[str, dict[str, float]]
         bm25_weight=float(config.agent.get("bm25_weight", 0.35)),
     )
 
+    print(f"[5/6] Running experiments for {len(dataset.queries):,} queries...", flush=True)
     with (output_dir / "iteration_logs.jsonl").open("w", encoding="utf-8") as log_handle:
         for query in tqdm(dataset.queries, desc="Running experiments"):
             query_qrels = dataset.qrels.get(query.query_id, {})
@@ -81,6 +89,7 @@ def run_all_experiments(config: ExperimentConfig) -> dict[str, dict[str, float]]
                 )
                 + "\n"
             )
+            log_handle.flush()
 
     summaries = {
         "experiment_1_bm25": aggregate_metrics(baseline_rows),
@@ -98,6 +107,7 @@ def run_all_experiments(config: ExperimentConfig) -> dict[str, dict[str, float]]
         },
     }
 
+    print("[6/6] Writing summaries to results/summary.json and results/summary.csv...", flush=True)
     write_summary_csv(output_dir / "summary.csv", summaries)
     (output_dir / "summary.json").write_text(json.dumps(summaries, indent=2), encoding="utf-8")
     return summaries
