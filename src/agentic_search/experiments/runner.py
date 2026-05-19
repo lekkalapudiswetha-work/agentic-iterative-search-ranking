@@ -19,13 +19,13 @@ def run_all_experiments(config: ExperimentConfig) -> dict[str, dict[str, float]]
     output_dir = Path(config.evaluation["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print("[1/6] Loading MS MARCO dataset and qrels...", flush=True)
+    print("[1/6] Loading dataset and qrels...", flush=True)
     dataset = load_msmarco_passage(**config.dataset)
     print(
         f"[2/6] Loaded {len(dataset.queries):,} queries and {len(dataset.documents):,} passages.",
         flush=True,
     )
-    print("[3/6] Building BM25 index. This is the slowest phase for full MS MARCO...", flush=True)
+    print("[3/6] Building BM25 index. This is the slowest phase for large corpora...", flush=True)
     retriever = BM25Retriever(dataset.documents)
     print("[4/6] Initializing LLM scorer and agent controller...", flush=True)
     llm = build_llm(**config.llm)
